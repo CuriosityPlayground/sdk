@@ -27,8 +27,10 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 # A source says: NAME, VERSION, KIND (pkg: Apple's installer packages, their payloads laid over
 # each other; asset: an encrypted asset that holds a disk image, with KEY and TAKE, the
-# directory of the image that is the toolchain), ARCHIVES (a line each: URL SHA-256) and RULES.
-KEY="" TAKE="" REVISION=""
+# directory of the image that is the toolchain; build: a program built from its sources, with
+# REPOSITORY, COMMIT, SUBMODULES and a function build_tree SOURCE TREE that builds it and puts
+# what it is made of into TREE), ARCHIVES (a line each: URL SHA-256; none for build) and RULES.
+KEY="" TAKE="" REVISION="" ARCHIVES="" REPOSITORY="" COMMIT="" SUBMODULES=""
 . "$1"
 
 work="$here/work/$NAME-$VERSION"
@@ -62,7 +64,7 @@ while read -r url sha; do
 done <<EOF
 $ARCHIVES
 EOF
-[ ${#archives[@]} -gt 0 ] || fail "$1 names no archive"
+[ ${#archives[@]} -gt 0 ] || [ "$KIND" = build ] || fail "$1 names no archive"
 
 # ---- Unpack ------------------------------------------------------------------------------------
 
@@ -96,8 +98,25 @@ if [ ! -f "$work/tree.done" ]; then
         detach
         mount=""
         ;;
+    build)
+        # The sources at the commit the source names, which the build is of: a clone of its
+        # own, kept (work/SOURCE-VERSION/source) so that a run after a change to the rules
+        # neither clones nor builds again.
+        [ -n "$REPOSITORY" ] && [ -n "$COMMIT" ] || fail "a source of KIND build names its REPOSITORY and COMMIT"
+        source="$work/source"
+        if [ ! -d "$source/.git" ]; then
+            say "cloning $REPOSITORY"
+            /usr/bin/git clone --quiet --no-checkout "$REPOSITORY" "$source"
+        fi
+        /usr/bin/git -C "$source" fetch --quiet --tags origin
+        /usr/bin/git -C "$source" checkout --quiet --force "$COMMIT"
+        [ "$(/usr/bin/git -C "$source" rev-parse HEAD)" = "$COMMIT" ] || fail "$REPOSITORY has no commit $COMMIT"
+        [ -z "$SUBMODULES" ] || /usr/bin/git -C "$source" submodule update --quiet --init $SUBMODULES
+        say "building $NAME $VERSION"
+        build_tree "$source" "$tree"
+        ;;
     *)
-        fail "KIND is \"$KIND\": pkg or asset"
+        fail "KIND is \"$KIND\": pkg, asset or build"
         ;;
     esac
     rm -rf "$work/unpack"

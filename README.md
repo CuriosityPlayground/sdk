@@ -9,7 +9,8 @@ parts, and it has the parts, as assets of its releases. A program that needs the
 downloads the compiler (`c`, of the renderer: `tools/c/install.cpp` there names the four parts
 it uses, 111 MB, a gigabyte unpacked).
 
-**The parts are Apple's SDKs and tools, unmodified.** Every file in a part is the file Apple
+**The parts of Apple's are Apple's SDKs and tools, unmodified** (one source is not Apple's but
+built here from its sources, Slang: below). Every file in a part is the file Apple
 ships, byte for byte, with its signature: nothing is patched, rebuilt or re-signed. The only
 change is which files go together. They are split into parts, and the universal binaries of
 the Metal toolchain are thinned to one architecture (`ditto --arch`, which keeps that slice and
@@ -52,15 +53,25 @@ for `x86_64`, its files thinned to the one):
 | `metal-gpu-amd-intel-ARCH` | the same for AMD's and Intel's |
 | `metal-coreai-ARCH` | the compiler of ML models (`coreai-build`) |
 
+Release `slang-VERSION` (not Apple's: built here from sources, `KIND=build`):
+
+| Part | What it is |
+|---|---|
+| `slang-arm64` | Slang, the shading language's compiler, built from the fork `github.com/CuriosityPlayground/slang` (branch `metal`, the commit `sources/slang.sh` names): the compiler library `lib/libslang-compiler.dylib` and its headers, and `slangc` |
+
 ## Making them
 
-On a Mac, with nothing installed but what macOS has (and `gh`, signed in, to publish):
+On a Mac, with nothing installed but what macOS has (and `gh`, signed in, to publish; a source
+that is built, `KIND=build`, needs what its `build_tree` runs too: Slang's, cmake, ninja and a
+compiler on PATH, which c installs):
 
 ```sh
 ./make.sh sources/command-line-tools.sh      # downloads, unpacks, splits: out/command-line-tools-27.2/
 ./make.sh sources/metal-toolchain.sh
 ./publish.sh sources/command-line-tools.sh   # the release and its assets; prints each part's address and SHA-256
 ./publish.sh sources/metal-toolchain.sh
+./make.sh sources/slang.sh                   # clones the fork at its COMMIT, builds, splits
+./publish.sh sources/slang.sh
 ```
 
 - `make.sh` checks each of Apple's archives against the SHA-256 its source names, and keeps it

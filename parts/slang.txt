@@ -1,0 +1,6 @@
+# The parts of Slang (sources/slang.sh): PATTERN PART, the first rule that matches a file has
+# it (make.sh says what a pattern is). One part, arm64.
+lib                                                         slang-arm64  # libslang-compiler.dylib, and the GLSL module it loads for GLSL
+include                                                     slang-arm64  # slang.h and the headers it includes
+bin/slangc                                                  slang-arm64
+LICENSE                                                     slang-arm64
