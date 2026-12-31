@@ -53,6 +53,13 @@ for `x86_64`, its files thinned to the one):
 | `metal-gpu-amd-intel-ARCH` | the same for AMD's and Intel's |
 | `metal-coreai-ARCH` | the compiler of ML models (`coreai-build`) |
 
+Release `ios-sdk-27.2` (of Xcode 27.2, 27B52):
+
+| Part | What it is |
+|---|---|
+| `sdk-ios` | the iOS SDK: headers and `.tbd` stubs. With clang's runtime for iOS, `runtimes-ios` of the command line tools, it is what a build of C++ and Objective-C for an iPhone needs beside the compiler |
+| `sdk-ios-swift` | the SDK's Swift modules |
+
 Release `slang-COMMIT` (not Apple's: built here from sources, `KIND=build`; COMMIT is the first 12
 characters of the commit it is built of, which is its version: another commit is another release):
 
@@ -69,6 +76,7 @@ compiler on PATH, which c installs):
 ```sh
 ./make.sh sources/command-line-tools.sh      # downloads, unpacks, splits: out/command-line-tools-27.2/
 ./make.sh sources/metal-toolchain.sh
+./make.sh sources/ios-sdk.sh                 # out of the Xcode that is installed (below)
 ./publish.sh sources/command-line-tools.sh   # the release and its assets; prints each part's address and SHA-256
 ./publish.sh sources/metal-toolchain.sh
 ./make.sh sources/slang.sh                   # clones the fork at its COMMIT, builds, splits
@@ -78,6 +86,9 @@ compiler on PATH, which c installs):
 - `make.sh` checks each of Apple's archives against the SHA-256 its source names, and keeps it
   (`work/downloads`) and what it unpacks to (`work/SOURCE-VERSION/tree`): a run after a change
   to the rules splits again without downloading. `work/` and `out/` are not committed.
+- The iOS SDK is in Xcode alone, which Apple has behind a sign-in: `make.sh` downloads nothing for it,
+  and takes it out of an Xcode that is installed (`KIND=xcode`; `XCODE=PATH` where it is not
+  /Applications/Xcode.app). It has to be the build the source names, and as Apple signed it.
 - Every file of a source is in exactly one part, the first whose rule matches it. A file no
   rule matches stops `make.sh`, and so does a rule that matches nothing.
 - A part is the same archive on every run, so its SHA-256 is too: the files in the order of
@@ -88,7 +99,7 @@ compiler on PATH, which c installs):
 
 1. In the source (`sources/NAME.sh`): the new `VERSION`, the URLs and their SHA-256 (the file's
    comment says where Apple lists them; `shasum -a 256` of a download is its hash), for the
-   Metal toolchain its `KEY` too.
+   Metal toolchain its `KEY` too, and for the iOS SDK the `BUILD` of the Xcode.
 2. `./make.sh sources/NAME.sh`. Where it stops over a file no rule matches or a rule that
    matches nothing, the rules (`parts/NAME.txt`) are brought up to what Apple ships now.
 3. Try the parts before they are published: unpack those a build uses into an empty directory

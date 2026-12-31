@@ -29,10 +29,13 @@ here="$(cd "$(dirname "$0")" && pwd)"
 # that a part's name says what it is built of, and another commit is another name), KIND (pkg:
 # Apple's installer packages, their payloads laid over
 # each other; asset: an encrypted asset that holds a disk image, with KEY and TAKE, the
-# directory of the image that is the toolchain; build: a program built from its sources, with
+# directory of the image that is the toolchain; xcode: a directory of an Xcode that is installed,
+# for what Apple has only there and behind a sign-in, with BUILD, the build of that Xcode, and TAKE,
+# the directory of its Contents/Developer; it is /Applications/Xcode.app, or XCODE in the
+# environment, and is Apple's to the byte, or nothing is made: codesign says so; build: a program built from its sources, with
 # REPOSITORY, COMMIT, SUBMODULES and a function build_tree SOURCE TREE that builds it and puts
-# what it is made of into TREE), ARCHIVES (a line each: URL SHA-256; none for build) and RULES.
-KEY="" TAKE="" REVISION="" ARCHIVES="" REPOSITORY="" COMMIT="" SUBMODULES="" VERSION=""
+# what it is made of into TREE), ARCHIVES (a line each: URL SHA-256; none for xcode and build) and RULES.
+KEY="" TAKE="" BUILD="" REVISION="" ARCHIVES="" REPOSITORY="" COMMIT="" SUBMODULES="" VERSION=""
 . "$1"
 if [ "$KIND" = build ]; then
     [ -z "$VERSION" ] || fail "a source of KIND build says no VERSION: its version is its COMMIT"
@@ -71,7 +74,7 @@ while read -r url sha; do
 done <<EOF
 $ARCHIVES
 EOF
-[ ${#archives[@]} -gt 0 ] || [ "$KIND" = build ] || fail "$1 names no archive"
+[ ${#archives[@]} -gt 0 ] || [ "$KIND" = build ] || [ "$KIND" = xcode ] || fail "$1 names no archive"
 
 # ---- Unpack ------------------------------------------------------------------------------------
 
@@ -105,6 +108,16 @@ if [ ! -f "$work/tree.done" ]; then
         detach
         mount=""
         ;;
+    xcode)
+        xcode="${XCODE:-/Applications/Xcode.app}"
+        found="$(/usr/bin/plutil -extract ProductBuildVersion raw "$xcode/Contents/version.plist")" || fail "there is no Xcode at $xcode"
+        [ "$found" = "$BUILD" ] || fail "$xcode is build $found, and $BUILD is expected"
+        [ -n "$TAKE" ] && [ -d "$xcode/Contents/Developer/$TAKE" ] || fail "$xcode has no Contents/Developer/$TAKE"
+        say "checking the signature of $xcode"
+        # (Of the App Store, or of developer.apple.com, which is signed by Apple's own team.)
+        /usr/bin/codesign --verify --strict -R '=identifier "com.apple.dt.Xcode" and anchor apple generic and (certificate leaf[field.1.2.840.113635.100.6.1.9] or certificate leaf[subject.OU] = "59GAB85EFG")' "$xcode" || fail "$xcode is not as Apple signed it"
+        /usr/bin/ditto --noextattr --noqtn --noacl "$xcode/Contents/Developer/$TAKE" "$tree/$TAKE"
+        ;;
     build)
         # The sources at the commit the source names, which the build is of: a clone of its
         # own, kept (work/SOURCE-VERSION/source) so that a run after a change to the rules
@@ -123,7 +136,7 @@ if [ ! -f "$work/tree.done" ]; then
         build_tree "$source" "$tree"
         ;;
     *)
-        fail "KIND is \"$KIND\": pkg, asset or build"
+        fail "KIND is \"$KIND\": pkg, asset, xcode or build"
         ;;
     esac
     rm -rf "$work/unpack"

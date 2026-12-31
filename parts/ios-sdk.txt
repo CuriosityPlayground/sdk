@@ -1,0 +1,7 @@
+# The parts of the iOS SDK: PATTERN PART, the first rule that matches a file has it (make.sh says
+# what a pattern is). The paths are those of Xcode's Contents/Developer.
+Platforms/iPhoneOS.platform/Developer/SDKs/*/usr/lib/swift              sdk-ios-swift
+Platforms/iPhoneOS.platform/Developer/SDKs/**/*.swiftmodule             sdk-ios-swift
+Platforms/iPhoneOS.platform/Developer/SDKs/**/*.swiftcrossimport        sdk-ios-swift
+# The headers and the .tbd stubs, what a build of C++ and Objective-C reads.
+Platforms/iPhoneOS.platform/Developer/SDKs                              sdk-ios
