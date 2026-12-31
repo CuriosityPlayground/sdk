@@ -53,7 +53,8 @@ for `x86_64`, its files thinned to the one):
 | `metal-gpu-amd-intel-ARCH` | the same for AMD's and Intel's |
 | `metal-coreai-ARCH` | the compiler of ML models (`coreai-build`) |
 
-Release `slang-VERSION` (not Apple's: built here from sources, `KIND=build`):
+Release `slang-COMMIT` (not Apple's: built here from sources, `KIND=build`; COMMIT is the first 12
+characters of the commit it is built of, which is its version: another commit is another release):
 
 | Part | What it is |
 |---|---|
@@ -94,6 +95,12 @@ compiler on PATH, which c installs):
    and build with them.
 4. `./publish.sh sources/NAME.sh`, and the addresses and hashes it prints go where the parts
    are downloaded (the table `TOOLS` of the renderer's `tools/c/install.cpp`).
+
+## A new commit of what is built from source
+
+1. In the source (`sources/NAME.sh`): the new `COMMIT`, all 40 characters. It has no `VERSION`: its
+   version is the commit's first 12 characters, in the names of its parts and its release.
+2. `./make.sh sources/NAME.sh`, then `./publish.sh sources/NAME.sh`, as above.
 
 The same version split another way (a rule changed, a part added) is `REVISION=2` in the source:
 a release of its own, `NAME-VERSION-r2`, beside the first, which stays as it is.

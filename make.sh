@@ -25,13 +25,20 @@ export COPYFILE_DISABLE=1
 here="$(cd "$(dirname "$0")" && pwd)"
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "usage: make.sh sources/NAME.sh" >&2; exit 2; }
 
-# A source says: NAME, VERSION, KIND (pkg: Apple's installer packages, their payloads laid over
+# A source says: NAME, VERSION (not for build: its version is its COMMIT's first 12 characters, so
+# that a part's name says what it is built of, and another commit is another name), KIND (pkg:
+# Apple's installer packages, their payloads laid over
 # each other; asset: an encrypted asset that holds a disk image, with KEY and TAKE, the
 # directory of the image that is the toolchain; build: a program built from its sources, with
 # REPOSITORY, COMMIT, SUBMODULES and a function build_tree SOURCE TREE that builds it and puts
 # what it is made of into TREE), ARCHIVES (a line each: URL SHA-256; none for build) and RULES.
-KEY="" TAKE="" REVISION="" ARCHIVES="" REPOSITORY="" COMMIT="" SUBMODULES=""
+KEY="" TAKE="" REVISION="" ARCHIVES="" REPOSITORY="" COMMIT="" SUBMODULES="" VERSION=""
 . "$1"
+if [ "$KIND" = build ]; then
+    [ -z "$VERSION" ] || fail "a source of KIND build says no VERSION: its version is its COMMIT"
+    [ ${#COMMIT} -eq 40 ] || fail "a source of KIND build names its COMMIT, all 40 characters"
+    VERSION="${COMMIT:0:12}"
+fi
 
 work="$here/work/$NAME-$VERSION"
 tree="$work/tree"

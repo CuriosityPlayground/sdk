@@ -8,10 +8,9 @@
 # (lib/libslang-compiler.dylib) and its headers (include/), and slangc, Slang's command line,
 # to look at a shader's output by hand. arm64 only.
 NAME=slang
-VERSION=2026.23.1-metal2
 KIND=build
 REPOSITORY=https://github.com/CuriosityPlayground/slang.git
-COMMIT=69c40e548c4df597f8754655a9a713a18e848e60
+COMMIT=aedeb6a7e30826655709f43a5e619e22cb85fc3b
 # Of Slang's submodules, those its compiler is built of.
 SUBMODULES="external/unordered_dense external/miniz external/lz4 external/cmark external/vulkan external/fast_float external/spirv-headers external/lua"
 RULES=parts/slang.txt

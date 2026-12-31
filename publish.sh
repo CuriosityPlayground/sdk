@@ -13,8 +13,9 @@ export LC_ALL=C
 
 here="$(cd "$(dirname "$0")" && pwd)"
 [ $# -eq 1 ] && [ -f "$1" ] || { echo "usage: publish.sh sources/NAME.sh" >&2; exit 2; }
-REVISION=""
+REVISION="" VERSION=""
 . "$1"
+[ "$KIND" = build ] && VERSION="${COMMIT:0:12}" # (its version is its commit: make.sh)
 
 out="$here/out/$NAME-$VERSION"
 tag="$NAME-$VERSION${REVISION:+-r$REVISION}"
