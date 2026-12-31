@@ -10,7 +10,7 @@
 NAME=slang
 KIND=build
 REPOSITORY=https://github.com/CuriosityPlayground/slang.git
-COMMIT=aedeb6a7e30826655709f43a5e619e22cb85fc3b
+COMMIT=79c173317623fbf5c3cbe34a6c3f0d62dba65f3f
 # Of Slang's submodules, those its compiler is built of.
 SUBMODULES="external/unordered_dense external/miniz external/lz4 external/cmark external/vulkan external/fast_float external/spirv-headers external/lua"
 RULES=parts/slang.txt
